@@ -1,0 +1,441 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+  - uuid: 863aaa7e128d4197b512fd8c1ff65c2b
+    name: Templates
+  templates:
+  - uuid: 32b1796e1bc1454d9b14f0a98854b21e
+    template: DSS Pro Collector
+    name: DSS Pro Collector
+    description: Recibe por trapper los datos que envía dss-collector (DSS Pro). Crear un host llamado exactamente "DSS Pro" y vincularle esta plantilla.
+    groups:
+    - name: Templates
+    items:
+    - uuid: 016ba6fc44c14d49838240c18a6189e4
+      name: 'DSS collector: consulta OK'
+      type: TRAP
+      key: dss.collector.up
+      history: 14d
+      description: 1 = el recolector consultó DSS correctamente; 0 = DSS no respondió.
+      valuemap:
+        name: DSS collector up
+      tags:
+      - tag: component
+        value: dss-collector
+    - uuid: a242f502bfb14b9586f3f200150e9a31
+      name: 'DSS collector: último error'
+      type: TRAP
+      key: dss.collector.error
+      value_type: TEXT
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-collector
+    - uuid: 0ffe64fd8ce5442d8b36b4d33934e8ad
+      name: 'DSS collector: equipos recibidos'
+      type: TRAP
+      key: dss.collector.devices
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-collector
+    - uuid: c9f30d186fba43acb76afcc29ae74e84
+      name: 'DSS collector: duración del ciclo'
+      type: TRAP
+      key: dss.collector.duration
+      units: s
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-collector
+    - uuid: f5aad107af4d4d70b248069c30efaebf
+      name: 'DSS: cambios de identidad detectados'
+      type: TRAP
+      key: dss.change.event
+      value_type: TEXT
+      history: 90d
+      description: 'Texto con equipos nuevos, eliminados o con nombre/IP/serie modificados en DSS.'
+      tags:
+      - tag: component
+        value: dss-collector
+    - uuid: e1c9cb1eebe342898b409d18a6cfe2c7
+      name: 'DSS equipos: total'
+      type: TRAP
+      key: 'dss.stats.total'
+      value_type: UNSIGNED
+      history: 14d
+      description: 'Total REAL de equipos en DSS Pro (sin agrupar ni descartar nada).'
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 9cf3076ae03a410c9bf6cb6e8b00eb86
+      name: 'DSS equipos: online'
+      type: TRAP
+      key: 'dss.stats.online'
+      value_type: UNSIGNED
+      history: 14d
+      description: 'Equipos online según DSS.'
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 7990e8a074c14a81b4a131faccf6112a
+      name: 'DSS equipos: offline'
+      type: TRAP
+      key: 'dss.stats.offline'
+      value_type: UNSIGNED
+      history: 14d
+      description: 'Equipos offline según DSS que SÍ son falla (excluye unidades intermitentes apagadas).'
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: bd9045c6f38e4bdfa89ef5004e85a252
+      name: 'DSS equipos: apagados por diseño (UMSAT)'
+      type: TRAP
+      key: 'dss.stats.standby'
+      value_type: UNSIGNED
+      history: 14d
+      description: 'Equipos de unidades intermitentes (UMSAT) apagados: offline esperado, no es falla.'
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: e9064dd5661246bd9e78dcd7fcdbd3f4
+      name: 'DSS Cámara: total'
+      type: TRAP
+      key: 'dss.stats.total[camera]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: f84429e368264fa69b6193357aa011a7
+      name: 'DSS Cámara: online'
+      type: TRAP
+      key: 'dss.stats.online[camera]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 0f679fe6e3eb4941adbd20c8149a3582
+      name: 'DSS Cámara: offline'
+      type: TRAP
+      key: 'dss.stats.offline[camera]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 34215dc8be0d4767a32de79ad3747f86
+      name: 'DSS Cámara: apagados por diseño (UMSAT)'
+      type: TRAP
+      key: 'dss.stats.standby[camera]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 2132d4763d5f4b9b9fdc3bae372762fb
+      name: 'DSS Domo: total'
+      type: TRAP
+      key: 'dss.stats.total[dome]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: b9116a30420f4b4b8e13a2636bfd35c4
+      name: 'DSS Domo: online'
+      type: TRAP
+      key: 'dss.stats.online[dome]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 904ee87c0c724302a74b5ee6c246d9c7
+      name: 'DSS Domo: offline'
+      type: TRAP
+      key: 'dss.stats.offline[dome]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: ac8e5b502ef74ac98675105b8689c204
+      name: 'DSS Domo: apagados por diseño (UMSAT)'
+      type: TRAP
+      key: 'dss.stats.standby[dome]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 4bdedce20e054a589b2c6dc0fc13b7df
+      name: 'DSS NVR: total'
+      type: TRAP
+      key: 'dss.stats.total[nvr]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 40fa92ab2ae44d039616be560ed37cf1
+      name: 'DSS NVR: online'
+      type: TRAP
+      key: 'dss.stats.online[nvr]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 62ab87a9b92a464f9c2465dcc525fe9a
+      name: 'DSS NVR: offline'
+      type: TRAP
+      key: 'dss.stats.offline[nvr]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 99adf079e5b74ceca131623207daf148
+      name: 'DSS NVR: apagados por diseño (UMSAT)'
+      type: TRAP
+      key: 'dss.stats.standby[nvr]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: f06c1b5746df4f95a1ef2fea2b95cfa0
+      name: 'DSS XVR / DVR: total'
+      type: TRAP
+      key: 'dss.stats.total[xvr]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 8214532444bd431c871e3a24e1c87b35
+      name: 'DSS XVR / DVR: online'
+      type: TRAP
+      key: 'dss.stats.online[xvr]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 24ddcc21986e4067b2eb661dddcc1e1e
+      name: 'DSS XVR / DVR: offline'
+      type: TRAP
+      key: 'dss.stats.offline[xvr]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: fe0f24fdc4d44060ae68275dde264098
+      name: 'DSS XVR / DVR: apagados por diseño (UMSAT)'
+      type: TRAP
+      key: 'dss.stats.standby[xvr]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 42c877d3177c41c2a5442c3593062440
+      name: 'DSS NVD: total'
+      type: TRAP
+      key: 'dss.stats.total[nvd]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: fd1ef872fd84490099ca2dd56e8742da
+      name: 'DSS NVD: online'
+      type: TRAP
+      key: 'dss.stats.online[nvd]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 35395e2650a246f48ecc6c82e578871c
+      name: 'DSS NVD: offline'
+      type: TRAP
+      key: 'dss.stats.offline[nvd]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 750a2ac386d84d37b4fd760c5e2aeef6
+      name: 'DSS NVD: apagados por diseño (UMSAT)'
+      type: TRAP
+      key: 'dss.stats.standby[nvd]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: af74194817054268af8ddf079857abe4
+      name: 'DSS Otro: total'
+      type: TRAP
+      key: 'dss.stats.total[other]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 59020f303c2b45a7aad1ea2ab91d613d
+      name: 'DSS Otro: online'
+      type: TRAP
+      key: 'dss.stats.online[other]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: f69f413f623740ca90412867300e5129
+      name: 'DSS Otro: offline'
+      type: TRAP
+      key: 'dss.stats.offline[other]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    - uuid: 05671023b4d44844acaa17d0f667b5db
+      name: 'DSS Otro: apagados por diseño (UMSAT)'
+      type: TRAP
+      key: 'dss.stats.standby[other]'
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss-stats
+    discovery_rules:
+    - uuid: 7a3366cee7c443be8caf6fdc1f27a8c0
+      name: 'DSS: panel de todos los equipos'
+      type: TRAP
+      key: dss.panel.discovery
+      lifetime: 1d
+      item_prototypes:
+      - uuid: 4eb43fded4734b1ab00e38a4d3f921c9
+        name: 'Panel: {#NAME}'
+        type: TRAP
+        key: 'dss.panel.status[{#CODE}]'
+        value_type: UNSIGNED
+        history: 14d
+    - uuid: 47c46cd82ba84097a4c51292e46f010d
+      name: 'DSS: descubrimiento de equipos'
+      type: TRAP
+      key: dss.devices.discovery
+      lifetime: 1d
+      description: 'Cámaras, domos, XVR/NVR y decodificadores de DSS (por IP, por número de serie o virtuales).'
+      item_prototypes:
+      - uuid: 760035c92d694966860da223196efac3
+        name: 'DSS estado: {#NAME}'
+        type: TRAP
+        key: 'dss.device.status[{#CODE}]'
+        value_type: UNSIGNED
+        history: 14d
+        valuemap:
+          name: DSS online
+        tags:
+        - tag: kind
+          value: '{#KIND}'
+        - tag: ident
+          value: '{#IDENT}'
+      - uuid: d912db9b69864ba9bcd6f4125aea30bf
+        name: 'DSS motivo offline: {#NAME}'
+        type: TRAP
+        key: 'dss.device.offline_reason[{#CODE}]'
+        value_type: UNSIGNED
+        history: 14d
+        description: Código de offlineReason de DSS (0 = sin motivo).
+      - uuid: 226eb4de8cc646d68ff1e64ea01ddcb4
+        name: 'DSS canales totales: {#NAME}'
+        type: TRAP
+        key: 'dss.device.ch_total[{#CODE}]'
+        value_type: UNSIGNED
+        history: 14d
+      - uuid: 4df6133ee0d242108a7bc554b2f17f38
+        name: 'DSS canales online: {#NAME}'
+        type: TRAP
+        key: 'dss.device.ch_online[{#CODE}]'
+        value_type: UNSIGNED
+        history: 14d
+      trigger_prototypes:
+      - uuid: c49123bc9fca4bb79f58d08c167fec3d
+        expression: 'max(/DSS Pro Collector/dss.device.status[{#CODE}],#3)=0'
+        name: 'DSS: {#NAME} offline ({#IDENT} {#IP}{#SN})'
+        priority: AVERAGE
+        description: 'DSS reporta el equipo desconectado. Modelo: {#MODEL}'
+        tags:
+        - tag: kind
+          value: '{#KIND}'
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: 'min(/DSS Pro Collector/dss.device.status[{#CODE}],#2)=1'
+    - uuid: 2b0bf486f83b4f6aa809c406dcf11347
+      name: 'DSS: descubrimiento de canales de grabadores'
+      type: TRAP
+      key: dss.channels.discovery
+      lifetime: 1d
+      description: Canales de video de XVR/NVR/decodificadores. Los de grabadores offline no se actualizan para no generar ruido.
+      item_prototypes:
+      - uuid: bb3d09afb888405189b289558ef857ab
+        name: 'DSS canal: {#CHNAME} ({#DEVNAME})'
+        type: TRAP
+        key: 'dss.channel.status[{#CHCODE}]'
+        value_type: UNSIGNED
+        history: 14d
+        valuemap:
+          name: DSS online
+      trigger_prototypes:
+      - uuid: 6309b823b3004acba06d0ba99b165ee2
+        expression: 'max(/DSS Pro Collector/dss.channel.status[{#CHCODE}],#3)=0'
+        name: 'DSS: canal offline {#CHNAME} en {#DEVNAME}'
+        priority: WARNING
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: 'min(/DSS Pro Collector/dss.channel.status[{#CHCODE}],#2)=1'
+    tags:
+    - tag: component
+      value: dss
+    valuemaps:
+    - uuid: 7282ad4464714f0d9b405937c771e420
+      name: DSS online
+      mappings:
+      - value: '1'
+        newvalue: Online
+      - value: '0'
+        newvalue: Offline
+    - uuid: ec5d5ba3dfd341d29caaddf0d580a3a2
+      name: DSS collector up
+      mappings:
+      - value: '1'
+        newvalue: OK
+      - value: '0'
+        newvalue: DSS no responde
+  triggers:
+  - uuid: 2fbf5846220947e291c8dabfc26dd507
+    expression: 'max(/DSS Pro Collector/dss.collector.up,#3)=0'
+    name: 'DSS: el recolector no puede consultar DSS'
+    priority: HIGH
+    description: 'DSS no respondió. Los estados de equipos NO se actualizan: no se marcan como caídos.'
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: 'min(/DSS Pro Collector/dss.collector.up,#2)=1'
+  - uuid: d07a352fbb684579af5692e784b50960
+    expression: 'nodata(/DSS Pro Collector/dss.collector.up,5m)=1'
+    name: 'DSS: recolector sin enviar datos (5 min)'
+    priority: HIGH
+    description: 'El contenedor dss-collector está caído o no llega a Zabbix (revisar: docker logs dss-collector).'
+  - uuid: d47869376da0426884ac4537fa7308a5
+    expression: 'length(last(/DSS Pro Collector/dss.change.event))>0'
+    recovery_mode: NONE
+    name: 'DSS: cambio de identidad detectado: {ITEM.LASTVALUE}'
+    type: MULTIPLE
+    priority: WARNING
+    manual_close: 'YES'
+    description: 'Alguien cambió nombre, IP o serie de un equipo en DSS, o agregó/quitó uno. Cerrar manualmente tras revisar.'

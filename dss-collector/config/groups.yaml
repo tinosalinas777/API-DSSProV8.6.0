@@ -1,0 +1,50 @@
+# Equipos lógicos: varios equipos de DSS que en realidad son UN servidor o PC (misma IP, distintos puertos).
+# Cada grupo aparece en Zabbix como un grabador con sus canales y un único host con ping.
+#
+# Campos:
+#   id        identificador corto, sin espacios (queda como Asset tag "G-<id>" del host)
+#   name      nombre del host en Zabbix
+#   ip        IP del servidor (el host hace ping a esta IP)
+#   members   códigos de DSS de los equipos que lo forman (los ves en la columna "cod" de los avisos)
+#   match_ip  true = suma además cualquier equipo de DSS con esa IP (opcional)
+#   channels  normal    = cada canal caído genera alerta (como un XVR)
+#             on_demand = fuentes que transmiten a veces (RTMP): no alertan al caer; se informan como
+#                         "sin transmitir hace N minutos" y solo alertan pasado el tiempo de gracia
+#             none      = ignora los canales por completo: el servidor se monitorea como un host más (solo online/offline)
+#   status    any = el servidor está online si algún servicio está online (por defecto) | all | ignore
+#
+groups:
+  - id: vant-sistemas
+    name: "Servidor VANT y Sistemas"
+    ip: 10.1.109.150
+    kind: recorder
+    members: ["1000103", "1000448"]      # Server VANT (puerto 8191) y Sistemas (puerto 8190)
+    channels: none                       # sin canales ni transmisiones RTMP: solo importa si DSS lo detecta (1/0)
+    status: any                          # online si algún servicio (8190 u 8191) está online
+
+  - id: multistreaming
+    name: "PC MultiStreaming (DeskCamera)"
+    ip: 10.75.1.25
+    kind: recorder
+    members: ["1000366", "1000367", "1000365", "1000368"]   # CH1 a CH4 (puertos 8090 a 8093)
+    channels: normal                     # 4 monitores de una PC: si uno cae, es una falla
+    status: any
+
+# Unidades intermitentes: equipos que se encienden solo cuando la unidad sale (p. ej. XVR de una unidad satelital).
+# Apagados NO son una falla: no generan alertas en Zabbix ni cuentan como offline/disponibilidad en el informe.
+# El colector registra cuándo se encienden (empiezan a transmitir) y cuándo se apagan, y el informe lo muestra
+# (estado actual, transmisiones del período y actividad día por día).
+#   id          identificador corto
+#   name        nombre de la unidad en el informe
+#   match_name  expresión regular (sin distinguir mayúsculas) sobre el NOMBRE del equipo en DSS
+#   members     (opcional) códigos de DSS, además de los que coincidan por nombre
+intermittent:
+  - id: umsat
+    name: "Unidad satelital UMSAT"
+    match_name: "^UMSAT[-_ ]?[1-4]$"
+    members: []
+
+  - id: dote-cot
+    name: "Unidades DOTE / COT"
+    match_org: ["DOTE", "COT"]
+    members: []

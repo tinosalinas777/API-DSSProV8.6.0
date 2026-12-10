@@ -1,0 +1,33 @@
+zabbix_export:
+  version: '7.0'
+  media_types:
+    - name: ntfy
+      type: WEBHOOK
+      parameters:
+        - name: Message
+          value: '{ALERT.MESSAGE}'
+        - name: Severity
+          value: '{EVENT.NSEVERITY}'
+        - name: Title
+          value: '{ALERT.SUBJECT}'
+        - name: Topic
+          value: zabbix
+        - name: URL
+          value: 'http://IP_DEL_SERVIDOR:8088'
+      script: |
+        var p = JSON.parse(value);
+        var prio = {0: 1, 1: 2, 2: 2, 3: 3, 4: 4, 5: 5}[parseInt(p.Severity)] || 3;
+        var req = new HttpRequest();
+        req.addHeader('Content-Type: application/json');
+        req.post(p.URL, JSON.stringify({
+            topic: p.Topic,
+            title: p.Title,
+            message: p.Message,
+            priority: prio
+        }));
+        if (req.getStatus() < 200 || req.getStatus() >= 300) {
+            throw 'ntfy respondió HTTP ' + req.getStatus();
+        }
+        return 'OK';
+      timeout: 10s
+      description: 'Notificaciones push vía ntfy (cambiar URL y Topic).'

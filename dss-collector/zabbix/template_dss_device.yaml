@@ -1,0 +1,206 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+  - uuid: 4cdb0e4b87744b96bae25f4f46dd499e
+    name: Templates
+  templates:
+  - uuid: 9e2a8a12b589477a8a7f182fa5ed1e59
+    template: DSS Device
+    name: DSS Device
+    description: 'Estado de un equipo (cámara, domo, grabador, decodificador) según DSS Pro. Los datos los envía dss-collector al host cuyo Asset tag del inventario sea el código DSS del equipo.'
+    groups:
+    - name: Templates
+    items:
+    - uuid: 4c87ab94291a417a892ca5c5ae996a0f
+      name: 'DSS: estado'
+      type: TRAP
+      key: dss.status
+      value_type: UNSIGNED
+      history: 30d
+      description: 1 = el equipo está online en DSS Pro; 0 = offline.
+      valuemap:
+        name: DSS online
+      tags:
+      - tag: component
+        value: dss
+    - uuid: 898560f402a54bfaa0466a0cc787cd31
+      name: 'DSS: código de motivo offline'
+      type: TRAP
+      key: dss.offline_reason
+      value_type: UNSIGNED
+      history: 14d
+      description: offlineReason de DSS (0 = sin motivo).
+      tags:
+      - tag: component
+        value: dss
+    - uuid: f5242fcb7c4c4300929bbdb9bc161797
+      name: 'DSS: canales totales'
+      type: TRAP
+      key: dss.ch_total
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss
+    - uuid: 5c4fccb0c60d46568ba758acf80aef6d
+      name: 'DSS: canales online'
+      type: TRAP
+      key: dss.ch_online
+      value_type: UNSIGNED
+      history: 14d
+      tags:
+      - tag: component
+        value: dss
+    - uuid: 6023887b3b7d43d4a3788ac876357cee
+      name: 'DSS: cambios de identidad'
+      type: TRAP
+      key: dss.change
+      value_type: TEXT
+      history: 90d
+      description: 'Avisos de cambio de nombre, IP o serie detectados en DSS para este equipo.'
+      tags:
+      - tag: component
+        value: dss
+    discovery_rules:
+    - uuid: 12597c5f55fb43fa8810895a436d43d5
+      name: 'DSS: descubrimiento de canales'
+      type: TRAP
+      key: dss.channels.discovery
+      lifetime: 7d
+      description: 'Canales de video de grabadores y decodificadores. Para excluir canales vacíos, definir en el host la macro {$DSS.CH.IGNORE} con una regex de códigos, por ejemplo ^(1000002_1_0_0|1000002_1_0_1)$'
+      filter:
+        evaltype: AND_OR
+        conditions:
+        - macro: '{#CHCODE}'
+          value: '{$DSS.CH.IGNORE}'
+          operator: NOT_MATCHES_REGEX
+          formulaid: A
+      item_prototypes:
+      - uuid: 67d3a95246904a44bd07c7287bcbafaa
+        name: 'DSS canal: {#CHNAME}'
+        type: TRAP
+        key: 'dss.channel.status[{#CHCODE}]'
+        value_type: UNSIGNED
+        history: 30d
+        valuemap:
+          name: DSS online
+        tags:
+        - tag: component
+          value: dss
+        - tag: channel
+          value: '{#CHNAME}'
+      trigger_prototypes:
+      - uuid: b3521c4ea96d4d73814cc2de68486303
+        expression: 'max(/DSS Device/dss.channel.status[{#CHCODE}],#3)=0 and last(/DSS Device/dss.status)=1'
+        name: 'DSS: canal offline {#CHNAME} en {HOST.NAME}'
+        priority: WARNING
+        description: 'El equipo está online en DSS pero este canal no. Si es una entrada vacía, excluirla con la macro {$DSS.CH.IGNORE}.'
+        tags:
+        - tag: source
+          value: dss
+        - tag: scope
+          value: channel
+        recovery_mode: RECOVERY_EXPRESSION
+        recovery_expression: 'min(/DSS Device/dss.channel.status[{#CHCODE}],#2)=1 or last(/DSS Device/dss.status)=0'
+    - uuid: e54bda0b44d44a0eb7b3157d8784cd2a
+      name: 'DSS: descubrimiento de transmisiones bajo demanda'
+      type: TRAP
+      key: dss.streams.discovery
+      lifetime: 7d
+      description: 'Fuentes que transmiten a veces (por ejemplo RTMP) de un servidor agrupado con channels: on_demand en config/groups.yaml. No alertan al dejar de transmitir: solo pasado el tiempo de gracia {$DSS.STREAM.GRACE.MIN}.'
+      filter:
+        evaltype: AND_OR
+        conditions:
+        - macro: '{#CHCODE}'
+          value: '{$DSS.CH.IGNORE}'
+          operator: NOT_MATCHES_REGEX
+          formulaid: A
+      item_prototypes:
+      - uuid: afcf97e1bcdf4d67826f56800f6b8c62
+        name: 'DSS transmisión: {#CHNAME}'
+        type: TRAP
+        key: 'dss.stream.status[{#CHCODE}]'
+        value_type: UNSIGNED
+        history: 30d
+        valuemap:
+          name: DSS transmisión
+        tags:
+        - tag: component
+          value: dss
+        - tag: stream
+          value: '{#CHNAME}'
+      - uuid: f5bf6747d5234254be05a411f556f606
+        name: 'DSS minutos sin transmitir: {#CHNAME}'
+        type: TRAP
+        key: 'dss.stream.idle_min[{#CHCODE}]'
+        value_type: UNSIGNED
+        history: 30d
+        units: min
+        description: '0 = transmitiendo ahora. Si nunca se la vio transmitir, cuenta desde la primera vez que la vio el recolector.'
+        tags:
+        - tag: component
+          value: dss
+        - tag: stream
+          value: '{#CHNAME}'
+      trigger_prototypes:
+      - uuid: 6bc21e69f86b4d578b1fdb50e12b5644
+        expression: 'last(/DSS Device/dss.stream.idle_min[{#CHCODE}])>{$DSS.STREAM.GRACE.MIN}'
+        name: 'DSS: sin transmitir hace más de {$DSS.STREAM.GRACE.MIN} min: {#CHNAME} en {HOST.NAME}'
+        priority: WARNING
+        description: 'Esta fuente bajo demanda lleva más tiempo sin transmitir que el tiempo de gracia. Ajustar la macro {$DSS.STREAM.GRACE.MIN} según lo esperado.'
+        tags:
+        - tag: source
+          value: dss
+        - tag: scope
+          value: stream
+    macros:
+    - macro: '{$DSS.CH.IGNORE}'
+      value: ^$
+      description: Regex de códigos de canal a ignorar (por defecto ninguno).
+    - macro: '{$DSS.STREAM.GRACE.MIN}'
+      value: '360'
+      description: Minutos sin transmitir antes de avisar en fuentes bajo demanda (RTMP). 360 = 6 horas.
+    tags:
+    - tag: component
+      value: dss
+    valuemaps:
+    - uuid: 224b46fec44b4f979aa3cf53ab221b2c
+      name: DSS online
+      mappings:
+      - value: '1'
+        newvalue: Online
+      - value: '0'
+        newvalue: Offline
+    - uuid: 64315cdbf3bb415ea74774222f512717
+      name: DSS transmisión
+      mappings:
+      - value: '1'
+        newvalue: En transmisión
+      - value: '0'
+        newvalue: Sin transmisión
+  triggers:
+  - uuid: 2749f1b8c689452e81d81fa5faf952b5
+    expression: 'max(/DSS Device/dss.status,#3)=0'
+    name: 'DSS: {HOST.NAME} offline en DSS'
+    priority: AVERAGE
+    description: 'DSS Pro ve este equipo desconectado. Compararlo con el ping del mismo host: si el ping responde, el problema está entre DSS y el equipo (configuración, credenciales, puertos).'
+    tags:
+    - tag: source
+      value: dss
+    - tag: scope
+      value: device
+    recovery_mode: RECOVERY_EXPRESSION
+    recovery_expression: 'min(/DSS Device/dss.status,#2)=1'
+  - uuid: 6802737ab3754f6eb436c4059189eeb0
+    expression: 'length(last(/DSS Device/dss.change))>0'
+    recovery_mode: NONE
+    name: 'DSS: cambio de identidad en {HOST.NAME}: {ITEM.LASTVALUE}'
+    type: MULTIPLE
+    priority: WARNING
+    manual_close: 'YES'
+    description: 'Cambió el nombre, la IP o la serie del equipo en DSS. Verificar y cerrar manualmente.'
+    tags:
+    - tag: source
+      value: dss
+    - tag: scope
+      value: identity

@@ -1,0 +1,9 @@
+# RESPALDO / OPCIONAL. El colector lee el árbol de organizaciones (códigos, jerarquía y nombres) directamente de DSS
+# (GET /admin/API/tree/deviceOrg), así que normalmente este archivo no hace falta.
+# Solo se usa para ponerle nombre a una organización cuando DSS no lo entrega (por ejemplo si esa lectura falla).
+# Formato:   "<código>": "Nombre"
+orgs:
+  "001": "Current Site"
+  "001001": "COV"
+  "001002": "DATV"
+  "001003": "DOTE"
